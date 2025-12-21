@@ -6,7 +6,7 @@ NumSeC is a C++ library implementing floating point arithmetic in the framework 
 
 ## Required Packages
  - g++ (version >= 11)
- - cmake
+ - cmake (version >= 3.3.2)
  - OpenSSL
  - [emp-toolkit/emp-tool](https://github.com/emp-toolkit/emp-tool)
  - [emp-toolkit/emp-ot](https://github.com/emp-toolkit/emp-ot)

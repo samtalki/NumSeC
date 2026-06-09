@@ -1,0 +1,16 @@
+# Build output
+/build/
+/build-*/
+
+# CMake rdseed probe leftover (written to the source dir on Linux)
+/rdseedtest.c
+
+# Ferret precomputed OT cache (created at runtime when run from the repo root)
+/ALICE_pre_ot_data/
+/BOB_pre_ot_data/
+
+# Local Claude Code guidance, not part of the project
+/CLAUDE.md
+
+# OS / editor cruft
+.DS_Store

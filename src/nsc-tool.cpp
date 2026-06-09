@@ -714,7 +714,7 @@ void NSCtool::get_rOT_masks(int tt, int tid, T **rOT_spec, TC *rOT_x, T *rOT_y, 
                     // Cast pointers as 'char*' to satisfy strict aliasing.
                     memcpy((char*)&(rOT_spec[k][i]), (char*)&hash_in, sizeof(T));
                     rOT_spec[k][i] &= mask_y;
-                    gid++;
+                    nsc::gid_add(gid, 1);
                     #ifndef NSC_LFSR__
                         c -= k_step;
                     #endif
@@ -779,13 +779,13 @@ void NSCtool::get_rOT_masks(int tt, int tid, T **rOT_spec, TC *rOT_x, T *rOT_y, 
                     #endif
                     c++;
                 }
-                gid += rOT_x[k];
+                nsc::gid_add(gid, (uint64_t)rOT_x[k]);
                 mitccrh->renew_ks(gid);
                 mitccrh->template hash_cir<1,1>(&hash_in);
                 // Cast pointers as 'char*' to satisfy strict aliasing.
                 memcpy((char*)&(rOT_y[k]), (char*)&hash_in, sizeof(T));
                 rOT_y[k] &= mask_y;
-                gid += (N - rOT_x[k]);
+                nsc::gid_add(gid, (uint64_t)(N - rOT_x[k]));
             } else {
                 #ifndef NSC_LFSR__
                     memcpy((char*)&(rOT_y[k]), (char*)&(recv_buffer[c]), sizeof(T));

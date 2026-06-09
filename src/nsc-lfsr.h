@@ -20,7 +20,7 @@ limitations under the License.
 #ifdef __x86_64__
 #include <immintrin.h>
 #elif __aarch64__
-#include "sse2neon.h"
+#include "extern/sse2neon/sse2neon.h" // maps SSE intrinsics to ARM NEON
 #endif
 
 namespace nsc {
@@ -53,6 +53,9 @@ inline __m128i lfsr16_step_add(__m128i x, __m128i y) {
 // Galois form), then A^0, ... , A^127 form a family of matrices in GF(2) whose non-zero linear
 // combinations are always invertible.
 
+// The 128-state LFSR is unused. Its `x >>= 1` on __m128i compiles under GCC's
+// vector type but not under sse2neon, so guard it out on non-x86.
+#ifdef __x86_64__
 inline __m128i lfsr128_step(__m128i x) {
     bool b0 = ((char*)(&x))[0] & 1;
     x >>= 1;
@@ -61,12 +64,11 @@ inline __m128i lfsr128_step(__m128i x) {
     return x;
 }
 
-#ifdef __x86_64__
 __attribute__((target("sse2")))
-#endif
 inline __m128i lfsr128_step_add(__m128i x, __m128i y) {
     return _mm_xor_si128(nsc::lfsr128_step(x), y);
 }
+#endif
 
 } // namespace nsc
 

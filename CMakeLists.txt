@@ -1,9 +1,18 @@
-cmake_minimum_required (VERSION 3.3.2)
+cmake_minimum_required (VERSION 3.5)
 
 project (NumSeC)
 set(NAME "NumSeC")
 
-if (CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
+# Platform/arch detection, reused below and in src/.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(aarch64|arm64)$")
+    set(NSC_ARCH_ARM TRUE)
+else()
+    set(NSC_ARCH_ARM FALSE)
+endif()
+set(NSC_IS_APPLE ${APPLE})
+
+# MATCHES catches both "Clang" and "AppleClang".
+if (CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     add_compile_options(-w)
 endif()
 
@@ -14,6 +23,11 @@ message(STATUS "Option: NSC_USE_LFSR = ${NSC_USE_LFSR}")
 
 option(NSC_USE_KKOT "Use KKOT instead of Ferret" OFF)
 message(STATUS "Option: NSC_USE_KKOT = ${NSC_USE_KKOT}")
+
+if(NSC_USE_KKOT AND NSC_ARCH_ARM)
+    message(FATAL_ERROR "NSC_USE_KKOT=ON is unsupported on Apple Silicon / arm64: "
+        "src/extern/SecFloatOTPack is x86-only. Leave NSC_USE_KKOT=OFF.")
+endif()
 
 option(NSC_BUILD_CTRACK "Build CTRACK dependency (optional)" OFF)
 message(STATUS "Option: BUILD_CTRACK = ${NSC_BUILD_CTRACK}")
@@ -51,8 +65,6 @@ add_subdirectory(src)
 if (NSC_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
-
-add_compile_options(-march=native)
 
 
 set(INSTALL_DIR "${CMAKE_INSTALL_PREFIX}")

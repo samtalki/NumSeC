@@ -94,6 +94,18 @@ namespace nsc {
         return next_pow2m1(x-1)+1;
     }
 
+    // 'gid' is an emp::block used as a counter. On x86 it is __m128i and 'gid += s'
+    // adds element-wise to both 64-bit lanes; sse2neon's int64x2_t has no such
+    // operator and a builtin vector type cannot be overloaded, so do the lane
+    // arithmetic by hand. Both lanes start at 0 and update symmetrically, so they
+    // stay equal and the hash input matches the x86 build.
+    inline void gid_add(emp::block &b, uint64_t s) {
+        uint64_t lanes[2];
+        memcpy(lanes, &b, sizeof(lanes));
+        lanes[0] += s; lanes[1] += s;
+        memcpy(&b, lanes, sizeof(lanes));
+    }
+
 
 class IOPack {
     public:
